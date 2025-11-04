@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador Concurso Docente - Ascenso 2025</title>
+    <style>
+        /* Estilos Microsoft */
+        :root {
+            --ms-blue: #0078D4;
+            --ms-blue-dark: #106EBE;
+            --ms-gray-light: #F3F2F1;
+            --ms-gray-medium: #E1DFDD;
+            --ms-gray-dark: #323130;
+            --ms-white: #FFFFFF;
+            --ms-green: #107C10;
+            --ms-red: #D13438;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--ms-gray-light);
+            color: var(--ms-gray-dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background-color: var(--ms-white);
+            padding: 15px 0;
+            border-bottom: 1px solid var(--ms-gray-medium);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .header-content {
+            display: flex;
+            align-items: center;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .ms-logo {
+            width: 32px;
+            height: 32px;
+            background-color: var(--ms-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            margin-right: 15px;
+            border-radius: 2px;
+        }
+        
+        h1 {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--ms-gray-dark);
+        }
+        
+        .card {
+            background-color: var(--ms-white);
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin: 20px 0;
+            padding: 25px;
+        }
+        
+        .scenario {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--ms-gray-medium);
+        }
+        
+        .scenario h2 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: var(--ms-blue-dark);
+        }
+        
+        .scenario p {
+            font-size: 15px;
+            line-height: 1.6;
+        }
+        
+        .timer-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding: 10px 15px;
+            background-color: var(--ms-gray-light);
+            border-radius: 4px;
+        }
+        
+        .timer {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--ms-blue);
+        }
+        
+        .timer.warning {
+            color: var(--ms-red);
+        }
+        
+        .progress-bar {
+            height: 4px;
+            background-color: var(--ms-gray-medium);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+        
+        .progress {
+            height: 100%;
+            background-color: var(--ms-blue);
+            width: 100%;
+            transition: width 1s linear;
+        }
+        
+        .question {
+            margin-bottom: 25px;
+        }
+        
+        .question h3 {
+            font-size: 16px;
+            margin-bottom: 15px;
+            color: var(--ms-gray-dark);
+        }
+        
+        .options {
+            margin-left: 20px;
+        }
+        
+        .option {
+            margin-bottom: 12px;
+            padding: 12px 15px;
+            border: 1px solid var(--ms-gray-medium);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .option:hover {
+            background-color: var(--ms-gray-light);
+        }
+        
+        .option.selected {
+            border-color: var(--ms-blue);
+            background-color: rgba(0, 120, 212, 0.05);
+        }
+        
+        .option.correct {
+            border-color: var(--ms-green);
+            background-color: rgba(16, 124, 16, 0.05);
+        }
+        
+        .option.incorrect {
+            border-color: var(--ms-red);
+            background-color: rgba(209, 52, 56, 0.05);
+        }
+        
+        .option input {
+            margin-right: 10px;
+        }
+        
+        .explanation {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: var(--ms-gray-light);
+            border-radius: 4px;
+            display: none;
+        }
+        
+        .explanation h4 {
+            font-size: 15px;
+            margin-bottom: 10px;
+            color: var(--ms-blue-dark);
+        }
+        
+        .explanation p {
+            font-size: 14px;
+        }
+        
+        .buttons {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 25px;
+        }
+        
+        .ms-button {
+            background-color: var(--ms-blue);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background-color 0.2s;
+        }
+        
+        .ms-button:hover {
+            background-color: var(--ms-blue-dark);
+        }
+        
+        .ms-button:disabled {
+            background-color: var(--ms-gray-medium);
+            cursor: not-allowed;
+        }
+        
+        .ms-button.secondary {
+            background-color: transparent;
+            color: var(--ms-blue);
+            border: 1px solid var(--ms-blue);
+            margin-right: 10px;
+        }
+        
+        .ms-button.secondary:hover {
+            background-color: rgba(0, 120, 212, 0.1);
+        }
+        
+        .results {
+            text-align: center;
+            padding: 30px;
+        }
+        
+        .results h2 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: var(--ms-blue-dark);
+        }
+        
+        .score {
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--ms-blue);
+            margin: 20px 0;
+        }
+        
+        .feedback {
+            margin: 25px 0;
+            text-align: left;
+        }
+        
+        .feedback-item {
+            margin-bottom: 15px;
+            padding: 15px;
+            border-left: 4px solid var(--ms-blue);
+            background-color: var(--ms-gray-light);
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .card {
+                padding: 15px;
+            }
+            
+            .header-content {
+                padding: 0 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="ms-logo">M</div>
+            <h1>Simulador Concurso Docente - Ascenso 2025</h1>
+        </div>
+    </header>
+    
+    <div class="container">
+        <!-- Pantalla de inicio -->
+        <div id="start-screen" class="card">
+            <div class="scenario">
+                <h2>Enunciado Base</h2>
+                <p>Un docente de 4° grado está trabajando operaciones con fracciones. Al revisar los trabajos, nota que tres grupos tienen necesidades diferentes: algunos dominan los conceptos, otros comprenden pero cometen errores de procedimiento, y un tercer grupo no logra interpretar los problemas. El docente reflexiona sobre cómo ajustar su práctica pedagógica.</p>
+            </div>
+            
+            <div class="instructions">
+                <h3>Instrucciones:</h3>
+                <ul>
+                    <li>Tendrás 3 preguntas basadas en el enunciado anterior</li>
+                    <li>Cada pregunta tiene un tiempo límite de 3 minutos</li>
+                    <li>Selecciona la respuesta que consideres más adecuada</li>
+                    <li>Al finalizar obtendrás un análisis de tu desempeño</li>
+                </ul>
+            </div>
+            
+            <div class="buttons">
+                <button id="start-btn" class="ms-button">Comenzar Simulacro</button>
+            </div>
+        </div>
+        
+        <!-- Preguntas -->
+        <div id="questions-container" class="hidden">
+            <div class="card">
+                <div class="timer-container">
+                    <div>Tiempo restante:</div>
+                    <div class="timer" id="timer">03:00</div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress" id="progress"></div>
+                </div>
+                
+                <div id="question-1" class="question">
+                    <h3>Pregunta 1: Evaluación Formativa</h3>
+                    <p>¿Qué estrategia de evaluación le proporcionará información más útil para ajustar su enseñanza?</p>
+                    
+                    <div class="options">
+                        <div class="option" data-value="A">
+                            <input type="radio" name="q1" id="q1a">
+                            <label for="q1a">A) Aplicar una prueba escrita con nota numérica para clasificar a los estudiantes por niveles de desempeño</label>
+                        </div>
+                        <div class="option" data-value="B">
+                            <input type="radio" name="q1" id="q1b">
+                            <label for="q1b">B) Diseñar una rúbrica con criterios específicos y devolverla con comentarios sobre el proceso de resolución</label>
+                        </div>
+                        <div class="option" data-value="C">
+                            <input type="radio" name="q1" id="q1c">
+                            <label for="q1c">C) Realizar una sesión de refuerzo general para toda la clase sobre los temas donde hubo más errores</label>
+                        </div>
+                        <div class="option" data-value="D">
+                            <input type="radio" name="q1" id="q1d">
+                            <label for="q1d">D) Solicitar que los estudiantes corrijan sus errores en casa con ayuda de sus padres</label>
+                        </div>
+                    </div>
+                    
+                    <div id="explanation-1" class="explanation">
+                        <h4>Explicación:</h4>
+                        <p>La opción B es correcta porque utiliza una <strong>evaluación formativa</strong> que proporciona retroalimentación específica sobre el proceso de aprendizaje, permitiendo al docente ajustar su enseñanza según las necesidades identificadas. Esto se alinea con el Decreto 1290 que promueve evaluaciones que informen el proceso de enseñanza.</p>
+                    </div>
+                </div>
+                
+                <div id="question-2" class="question hidden">
+                    <h3>Pregunta 2: DUA (Diseño Universal para el Aprendizaje)</h3>
+                    <p>Para la siguiente clase, ¿qué plan demuestra mejor atención a la diversidad de estilos de aprendizaje?</p>
+                    
+                    <div class="options">
+                        <div class="option" data-value="A">
+                            <input type="radio" name="q2" id="q2a">
+                            <label for="q2a">A) Explicar nuevamente el contenido usando más ejemplos en el tablero y luego asignar ejercicios similares</label>
+                        </div>
+                        <div class="option" data-value="B">
+                            <input type="radio" name="q2" id="q2b">
+                            <label for="q2b">B) Organizar estaciones de trabajo: una con material concreto, otra con problemas gráficos y otra con desafíos numéricos</label>
+                        </div>
+                        <div class="option" data-value="C">
+                            <input type="radio" name="q2" id="q2c">
+                            <label for="q2c">C) Proyectar un video tutorial sobre fracciones y luego resolver dudas individualmente</label>
+                        </div>
+                        <div class="option" data-value="D">
+                            <input type="radio" name="q2" id="q2d">
+                            <label for="q2d">D) Formar grupos por nivel de desempeño y asignar ejercicios diferenciados según su ritmo</label>
+                        </div>
+                    </div>
+                    
+                    <div id="explanation-2" class="explanation">
+                        <h4>Explicación:</h4>
+                        <p>La opción B es correcta porque implementa el <strong>Diseño Universal para el Aprendizaje (DUA)</strong> al ofrecer múltiples formas de representación y acción/expresión. Las estaciones permiten a los estudiantes acceder al contenido según sus preferencias de aprendizaje (manipulativo, visual, abstracto).</p>
+                    </div>
+                </div>
+                
+                <div id="question-3" class="question hidden">
+                    <h3>Pregunta 3: Comunicación Efectiva</h3>
+                    <p>Un estudiante consistentemente evade participar. ¿Cuál es la estrategia más efectiva para integrarlo?</p>
+                    
+                    <div class="options">
+                        <div class="option" data-value="A">
+                            <input type="radio" name="q3" id="q3a">
+                            <label for="q3a">A) Hacerle preguntas directas en voz alta para asegurar su participación en las discusiones colectivas</label>
+                        </div>
+                        <div class="option" data-value="B">
+                            <input type="radio" name="q3" id="q3b">
+                            <label for="q3b">B) Asignarle un compañero tutor que lo ayude durante las actividades y lo motive a participar</label>
+                        </div>
+                        <div class="option" data-value="C">
+                            <input type="radio" name="q3" id="q3c">
+                            <label for="q3c">C) Crear un sistema donde escriba sus dudas en notas que el docente revisa en privado</label>
+                        </div>
+                        <div class="option" data-value="D">
+                            <input type="radio" name="q3" id="q3d">
+                            <label for="q3d">D) Acercarse en momentos tranquilos para conversar sobre sus intereses y construir confianza gradualmente</label>
+                        </div>
+                    </div>
+                    
+                    <div id="explanation-3" class="explanation">
+                        <h4>Explicación:</h4>
+                        <p>La opción D es correcta porque establece una <strong>comunicación empática</strong> que construye confianza, respetando el ritmo del estudiante. Esta estrategia se alinea con el componente "Ambiente en el aula" del Artículo 10 de la Resolución 018987, que enfatiza relaciones docente-estudiante basadas en respeto y confianza.</p>
+                    </div>
+                </div>
+                
+                <div class="buttons">
+                    <button id="back-btn" class="ms-button secondary hidden">Anterior</button>
+                    <button id="next-btn" class="ms-button" disabled>Continuar</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Resultados -->
+        <div id="results-screen" class="card hidden">
+            <div class="results">
+                <h2>Resultados del Simulacro</h2>
+                <div class="score" id="final-score">0/3</div>
+                <p id="result-message"></p>
+                
+                <div class="feedback">
+                    <div class="feedback-item">
+                        <h4>Análisis de Competencias:</h4>
+                        <p id="competency-analysis"></p>
+                    </div>
+                    
+                    <div class="feedback-item">
+                        <h4>Recomendaciones:</h4>
+                        <p id="recommendations"></p>
+                    </div>
+                </div>
+                
+                <div class="buttons">
+                    <button id="restart-btn" class="ms-button">Realizar otro simulacro</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let currentQuestion = 1;
+        let totalQuestions = 3;
+        let userAnswers = {};
+        let timer;
+        let timeLeft = 180; // 3 minutos en segundos
+        let timerActive = false;
+        
+        // Respuestas correctas
+        const correctAnswers = {
+            1: "B",
+            2: "B", 
+            3: "D"
+        };
+        
+        // Elementos DOM
+        const startScreen = document.getElementById('start-screen');
+        const questionsContainer = document.getElementById('questions-container');
+        const resultsScreen = document.getElementById('results-screen');
+        const startBtn = document.getElementById('start-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const backBtn = document.getElementById('back-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const timerDisplay = document.getElementById('timer');
+        const progressBar = document.getElementById('progress');
+        const finalScore = document.getElementById('final-score');
+        const resultMessage = document.getElementById('result-message');
+        const competencyAnalysis = document.getElementById('competency-analysis');
+        const recommendations = document.getElementById('recommendations');
+        
+        // Inicializar
+        document.addEventListener('DOMContentLoaded', function() {
+            // Configurar eventos
+            startBtn.addEventListener('click', startQuiz);
+            nextBtn.addEventListener('click', nextQuestion);
+            backBtn.addEventListener('click', previousQuestion);
+            restartBtn.addEventListener('click', restartQuiz);
+            
+            // Configurar selección de opciones
+            document.querySelectorAll('.option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const questionNumber = this.closest('.question').id.split('-')[1];
+                    const selectedValue = this.getAttribute('data-value');
+                    
+                    // Deseleccionar otras opciones
+                    document.querySelectorAll(`#question-${questionNumber} .option`).forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    
+                    // Seleccionar esta opción
+                    this.classList.add('selected');
+                    
+                    // Marcar el radio button
+                    this.querySelector('input').checked = true;
+                    
+                    // Guardar respuesta
+                    userAnswers[questionNumber] = selectedValue;
+                    
+                    // Habilitar botón siguiente
+                    nextBtn.disabled = false;
+                });
+            });
+        });
+        
+        // Iniciar el cuestionario
+        function startQuiz() {
+            startScreen.classList.add('hidden');
+            questionsContainer.classList.remove('hidden');
+            showQuestion(1);
+            startTimer();
+        }
+        
+        // Mostrar pregunta específica
+        function showQuestion(questionNumber) {
+            // Ocultar todas las preguntas
+            document.querySelectorAll('.question').forEach(q => {
+                q.classList.add('hidden');
+            });
+            
+            // Mostrar pregunta actual
+            document.getElementById(`question-${questionNumber}`).classList.remove('hidden');
+            
+            // Mostrar/ocultar botones
+            backBtn.classList.toggle('hidden', questionNumber === 1);
+            
+            // Actualizar texto del botón siguiente
+            nextBtn.textContent = questionNumber === totalQuestions ? 'Ver Resultados' : 'Continuar';
+            
+            // Restablecer selección si ya había respuesta
+            if (userAnswers[questionNumber]) {
+                document.querySelectorAll(`#question-${questionNumber} .option`).forEach(opt => {
+                    if (opt.getAttribute('data-value') === userAnswers[questionNumber]) {
+                        opt.classList.add('selected');
+                        opt.querySelector('input').checked = true;
+                    }
+                });
+                nextBtn.disabled = false;
+            } else {
+                nextBtn.disabled = true;
+            }
+            
+            // Ocultar explicaciones
+            document.querySelectorAll('.explanation').forEach(exp => {
+                exp.style.display = 'none';
+            });
+            
+            currentQuestion = questionNumber;
+        }
+        
+        // Siguiente pregunta
+        function nextQuestion() {
+            if (currentQuestion < totalQuestions) {
+                showQuestion(currentQuestion + 1);
+                resetTimer();
+            } else {
+                finishQuiz();
+            }
+        }
+        
+        // Pregunta anterior
+        function previousQuestion() {
+            if (currentQuestion > 1) {
+                showQuestion(currentQuestion - 1);
+                resetTimer();
+            }
+        }
+        
+        // Finalizar cuestionario
+        function finishQuiz() {
+            clearInterval(timer);
+            questionsContainer.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+            calculateResults();
+        }
+        
+        // Reiniciar cuestionario
+        function restartQuiz() {
+            // Restablecer variables
+            currentQuestion = 1;
+            userAnswers = {};
+            timeLeft = 180;
+            
+            // Restablecer UI
+            resultsScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+            
+            // Limpiar selecciones
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected', 'correct', 'incorrect');
+            });
+            
+            document.querySelectorAll('input[type="radio"]').forEach(radio => {
+                radio.checked = false;
+            });
+        }
+        
+        // Calcular resultados
+        function calculateResults() {
+            let score = 0;
+            
+            // Contar respuestas correctas
+            for (let i = 1; i <= totalQuestions; i++) {
+                if (userAnswers[i] === correctAnswers[i]) {
+                    score++;
+                }
+            }
+            
+            // Mostrar puntuación
+            finalScore.textContent = `${score}/${totalQuestions}`;
+            
+            // Mensaje según puntuación
+            if (score === totalQuestions) {
+                resultMessage.textContent = "¡Excelente! Dominas los conceptos clave para el concurso.";
+            } else if (score >= 2) {
+                resultMessage.textContent = "Buen trabajo. Tienes un buen dominio pero hay aspectos por reforzar.";
+            } else {
+                resultMessage.textContent = "Necesitas repasar los conceptos fundamentales. Sigue practicando.";
+            }
+            
+            // Análisis de competencias
+            let analysis = "";
+            if (userAnswers[1] === correctAnswers[1]) {
+                analysis += "✅ Comprendes la evaluación formativa y su aplicación en el aula.<br>";
+            } else {
+                analysis += "❌ Debes reforzar el concepto de evaluación formativa (Decreto 1290).<br>";
+            }
+            
+            if (userAnswers[2] === correctAnswers[2]) {
+                analysis += "✅ Aplicas adecuadamente el DUA para atender la diversidad.<br>";
+            } else {
+                analysis += "❌ Necesitas estudiar más sobre Diseño Universal para el Aprendizaje.<br>";
+            }
+            
+            if (userAnswers[3] === correctAnswers[3]) {
+                analysis += "✅ Manejas estrategias efectivas de comunicación y clima de aula.<br>";
+            } else {
+                analysis += "❌ Debes trabajar en estrategias de comunicación empática (Art. 10 Res. 018987).<br>";
+            }
+            
+            competencyAnalysis.innerHTML = analysis;
+            
+            // Recomendaciones
+            let recs = "";
+            if (score < totalQuestions) {
+                recs += "• Revisa el Decreto 1290 sobre evaluación del aprendizaje<br>";
+                recs += "• Estudia los principios del Diseño Universal para el Aprendizaje (DUA)<br>";
+                recs += "• Repasa el Artículo 10 de la Resolución 018987 sobre componentes de la prueba pedagógica<br>";
+                recs += "• Practica con más simulacros para identificar patrones de preguntas<br>";
+            } else {
+                recs += "• Mantén tu nivel de preparación con práctica constante<br>";
+                recs += "• Profundiza en casos complejos de aplicación pedagógica<br>";
+                recs += "• Revisa la normativa educativa vigente para estar actualizado<br>";
+            }
+            
+            recommendations.innerHTML = recs;
+        }
+        
+        // Temporizador
+        function startTimer() {
+            timerActive = true;
+            updateTimerDisplay();
+            progressBar.style.width = '100%';
+            
+            timer = setInterval(function() {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                // Actualizar barra de progreso
+                const progressPercent = (timeLeft / 180) * 100;
+                progressBar.style.width = `${progressPercent}%`;
+                
+                // Cambiar color cuando quedan 30 segundos
+                if (timeLeft <= 30) {
+                    timerDisplay.classList.add('warning');
+                }
+                
+                // Tiempo agotado
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    timerActive = false;
+                    if (currentQuestion < totalQuestions) {
+                        nextQuestion();
+                    } else {
+                        finishQuiz();
+                    }
+                }
+            }, 1000);
+        }
+        
+        function resetTimer() {
+            clearInterval(timer);
+            timeLeft = 180;
+            timerDisplay.classList.remove('warning');
+            startTimer();
+        }
+        
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+    </script>
+</body>
+</html>
